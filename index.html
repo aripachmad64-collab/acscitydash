@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Traffic Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #1e1e2f;
+      color: #eee;
+    }
+    header {
+      background: #111827;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    #countdown {
+      font-size: 14px;
+      margin-top: 5px;
+      color: #bbb;
+    }
+    .button-group {
+      margin: 15px;
+      text-align: center;
+    }
+    .button-group button {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .button-group button:hover {
+      background: #2980b9;
+      transform: scale(1.05);
+    }
+    .button-group button.active {
+      background: #2ecc71;
+      font-weight: bold;
+      transform: scale(1.1);
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .card {
+      background: #2c2c3e;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      overflow: hidden;
+      transition: transform 0.2s ease-in-out;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+    .card h3 {
+      background: #3498db;
+      color: white;
+      margin: 0;
+      padding: 10px;
+      font-size: 16px;
+    }
+    .card img {
+      width: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Network Traffic Dashboard</h1>
+    <div id="countdown">Refresh dalam: 60 detik</div>
+  </header>
+
+  <div class="button-group">
+    <button id="btnUtama" onclick="switchView('utama')">Pantau Link Utama</button>
+    <button id="btnBackbone" onclick="switchView('backbone')">Pantau Link Backbone</button>
+  </div>
+
+  <div class="container" id="dashboard"></div>
+
+  <script>
+    // DATA LINK UTAMA
+    const graphsUtama = [
+      { name: "CIPONDOH - sfp-sfpplus1-MVNET", url: "http://160.191.232.79:24128/graphs/iface/sfp-sfpplus1-MVNET/daily.gif" },
+      { name: "MVNET-GALEONG - sfp-sfpplus4-MVNET", url: "http://160.191.232.91:24128/graphs/iface/sfp-sfpplus4-MVNET/daily.gif" },
+      { name: "FMI-GALEONG - sfp-sfpplus2-FMI",   url: "http://160.191.232.91:24128/graphs/iface/sfp-sfpplus2-FMI/daily.gif" },
+      { name: "MVNET-SAWO - sfp-sfpplus1-MVNET",   url: "http://160.191.232.83:24128/graphs/iface/sfp-sfpplus1-MVNET/daily.gif" },
+      { name: "CIPONDOH-FMI BROADBAND - sfp-sfpplus2-FMI",   url: "http://160.191.232.79:24128/graphs/iface/sfp-sfpplus2-FMI/daily.gif" }
+    ];
+
+    // DATA LINK BACKBONE
+    const graphsBackbone = [
+      { name: "BACKBONE CIPONDOH ", url: "http://160.191.232.79:24128/graphs/iface/sfp-sfpplus3-BACKBONE/daily.gif" },
+      { name: "BACKBONE SAWO", url: "http://160.191.232.83:24128/graphs/iface/ether1-BACKBONE/daily.gif" },
+      { name: "BACKBONE GLG-1", url: "http://160.191.232.91:24128/graphs/iface/ether2-B1/daily.gif" },
+      { name: "BACKBONE GLG-2", url: "http://160.191.232.91:24128/graphs/iface/ether3-B2/daily.gif" },
+      { name: "BACKBONE GLG-3", url: "http://160.191.232.91:24128/graphs/iface/ether4-B3/daily.gif" },
+      { name: "UPLINK CIBODAS", url: "http://160.191.232.91:24128/graphs/iface/vlan500-UPLINKCBD/daily.gif" },
+
+    ];
+
+    const dashboard = document.getElementById("dashboard");
+    const countdownEl = document.getElementById("countdown");
+    const btnUtama = document.getElementById("btnUtama");
+    const btnBackbone = document.getElementById("btnBackbone");
+    let currentView = "utama";
+
+    function switchView(view) {
+      currentView = view;
+      btnUtama.classList.remove("active");
+      btnBackbone.classList.remove("active");
+      if (view === "utama") btnUtama.classList.add("active");
+      if (view === "backbone") btnBackbone.classList.add("active");
+      renderGraphs();
+    }
+
+    function renderGraphs() {
+      dashboard.innerHTML = "";
+      const graphs = currentView === "utama" ? graphsUtama : graphsBackbone;
+      graphs.forEach(graph => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const imgUrl = graph.url + "?t=" + new Date().getTime();
+        card.innerHTML = `
+          <h3>${graph.name}</h3>
+          <img src="${imgUrl}" alt="${graph.name}">
+        `;
+        dashboard.appendChild(card);
+      });
+    }
+
+    // pertama kali render
+    switchView("utama");
+
+    // countdown + refresh tiap 60 detik
+    let timeLeft = 60;
+    setInterval(() => {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        renderGraphs();
+        timeLeft = 60;
+      }
+      countdownEl.innerText = "Refresh dalam: " + timeLeft + " detik";
+    }, 1000);
+  </script>
+</body>
+</html>
